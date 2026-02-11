@@ -1,29 +1,44 @@
 {
   "expo": {
-    "name": "MyFinApp",
-    "slug": "MyFinApp",
+    "name": "Plus Money",
+    "slug": "PlusMoney",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/3.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
+    "scheme": "plusmoney",
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/3.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#4F46E5"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.conquia.PlusMoney",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/3.png",
+        "backgroundColor": "#4F46E5"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.conquia.PlusMoney",
+      "versionCode": 5
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-notifications"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "9649fe4c-d871-49ba-9746-484c8d4f8cea"
+      }
     }
   }
 }
