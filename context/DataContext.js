@@ -3,30 +3,25 @@ import { Alert } from 'react-native';
 import supabase from '../config/supabaseClient';
 import { useAuth } from './AuthContext';
 
-// ... (Definição do Contexto permanece igual) ...
+
 export const DataContext = createContext({
-// ...
+
 });
 
-// -----------------------------------------------------------
-// 2. Provedor do Contexto
-// -----------------------------------------------------------
+
 export const DataProvider = ({ children }) => {
   const { user, session } = useAuth(); 
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
   const [dataLoading, setDataLoading] = useState(false);
 
-  // -----------------------------------------------------------
-  // Funções de Leitura (READ)
-  // -----------------------------------------------------------
   
   const fetchInitialData = async () => {
     if (!user) return; 
     setDataLoading(true);
 
     try {
-      // 1. Buscar Categorias 
+   
       const { data: catData, error: catError } = await supabase
         .from('categories')
         .select('*')
@@ -35,10 +30,10 @@ export const DataProvider = ({ children }) => {
       if (catError) throw catError;
       setCategories(catData || []);
       
-      // 🔑 LOG DE DEBBUG: VERIFICA SE O RLS ESTÁ FUNCIONANDO
+    
       console.log('RLS Check: Categorias carregadas:', catData ? catData.length : 0);
 
-      // 2. Buscar Transações 
+     
       const { data: transData, error: transError } = await supabase
         .from('transactions')
         .select(`
@@ -66,22 +61,18 @@ export const DataProvider = ({ children }) => {
     }
   };
   
-  // Efeito para carregar dados sempre que a sessão for iniciada
+  
   useEffect(() => {
     if (session && user) {
       fetchInitialData();
     } else {
-      // Limpar dados ao fazer logout
+    
       setTransactions([]);
       setCategories([]);
     }
   }, [session, user]); 
 
-  // -----------------------------------------------------------
-  // 3. Funções de Manipulação de Transação (CRUD)
-  // -----------------------------------------------------------
 
-  // A. Criar Transação (CREATE)
   const addTransaction = async (newTransaction) => {
     setDataLoading(true);
     const transactionWithId = { ...newTransaction, user_id: user.id };
@@ -108,12 +99,12 @@ export const DataProvider = ({ children }) => {
       category_color: data[0].category_name?.color,
     };
     
-    setTransactions((prev) => [mappedNewTransaction, ...prev.slice(0, 19)]); // Atualização local + limite
-    // REMOVIDO: fetchInitialData(); 
+    setTransactions((prev) => [mappedNewTransaction, ...prev.slice(0, 19)]); 
+   
     return true;
   };
 
-  // B. Atualizar Transação (UPDATE)
+
   const updateTransaction = async (id, updatedFields) => {
     setDataLoading(true);
 
@@ -143,11 +134,11 @@ export const DataProvider = ({ children }) => {
     setTransactions((prev) => 
         prev.map(t => (t.id === id ? mappedUpdatedTransaction : t))
     );
-    // REMOVIDO: fetchInitialData(); 
+   
     return true;
   };
 
-  // C. Excluir Transação (DELETE)
+  
   const deleteTransaction = async (id) => {
     setDataLoading(true);
     const { error } = await supabase
@@ -163,16 +154,12 @@ export const DataProvider = ({ children }) => {
     }
     
     setTransactions((prev) => prev.filter(t => t.id !== id));
-    // REMOVIDO: fetchInitialData(); 
+   
     Alert.alert('Sucesso', 'Transação excluída.');
     return true;
   };
 
-  // -----------------------------------------------------------
-  // 4. Funções de Manipulação de Categoria (CRUD)
-  // -----------------------------------------------------------
 
-  // D. Criar Categoria (CREATE)
   const addCategory = async (newCategory) => {
     setDataLoading(true);
     const categoryWithId = { ...newCategory, user_id: user.id };
@@ -193,7 +180,7 @@ export const DataProvider = ({ children }) => {
     return true;
   };
 
-  // E. Atualizar Categoria (UPDATE)
+ 
   const updateCategory = async (id, updatedFields) => {
     setDataLoading(true);
     
@@ -213,13 +200,11 @@ export const DataProvider = ({ children }) => {
     setCategories((prev) => 
         prev.map(c => (c.id === id ? data[0] : c)).sort((a, b) => a.name.localeCompare(b.name))
     );
-    // REMOVIDO: fetchInitialData();
-    // É necessário recarregar as transações se uma categoria mudar de cor/ícone,
-    // mas vamos evitar a chamada redundante aqui. O user precisa sair e voltar para ver a mudança.
+   
     return true;
   };
 
-  // F. Excluir Categoria (DELETE)
+ 
   const deleteCategory = async (id) => {
     setDataLoading(true);
     
@@ -236,14 +221,11 @@ export const DataProvider = ({ children }) => {
     }
     
     setCategories((prev) => prev.filter(c => c.id !== id));
-    // REMOVIDO: fetchInitialData();
+    
     return true;
   };
 
 
-  // -----------------------------------------------------------
-  // 5. Valores do Contexto
-  // -----------------------------------------------------------
   const value = {
     transactions,
     categories,
@@ -264,5 +246,5 @@ export const DataProvider = ({ children }) => {
   );
 };
 
-// Hook customizado
+
 export const useData = () => useContext(DataContext);
